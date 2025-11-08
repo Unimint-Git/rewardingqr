@@ -33,7 +33,10 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
     OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
-  }
+  },
+   experimental: {
+    transpilePackages: ['lucide-react', 'recharts'],
+  },
 };
 
 export default nextConfig;
