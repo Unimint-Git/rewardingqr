@@ -23,9 +23,9 @@ export function BottomNav() {
               )}
             >
               <item.icon
-                className={cn('h-5 w-5', isActive && 'text-primary')}
+                className={cn('h-6 w-6', isActive && 'text-primary')}
               />
-              <span className="truncate">{item.label}</span>
+              <span className="sr-only">{item.label}</span>
             </Link>
           );
         })}
