@@ -43,4 +43,4 @@ export const StyleQrCodeOutputSchema = z.object({
     .string()
     .describe('The stylized QR code as a data URI.'),
 });
-export type StyleQrCodeOutput = z-infer<typeof StyleQrCodeOutputSchema>;
+export type StyleQrCodeOutput = z.infer<typeof StyleQrCodeOutputSchema>;
