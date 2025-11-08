@@ -5,26 +5,15 @@
  *
  * The flow takes a description of the QR code's content and returns suggested marketing copy.
  * - generateMarketingCopy - A function that generates marketing copy for a QR code.
- * - GenerateMarketingCopyInput - The input type for the generateMarketingCopy function.
- * - GenerateMarketingCopyOutput - The return type for the generateMarketingCopy function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-
-const GenerateMarketingCopyInputSchema = z.object({
-  contentDescription: z
-    .string()
-    .describe('A description of the content the QR code links to.'),
-});
-export type GenerateMarketingCopyInput = z.infer<typeof GenerateMarketingCopyInputSchema>;
-
-const GenerateMarketingCopyOutputSchema = z.object({
-  marketingCopy: z
-    .string()
-    .describe('Suggested marketing copy to promote the QR code and its content.'),
-});
-export type GenerateMarketingCopyOutput = z.infer<typeof GenerateMarketingCopyOutputSchema>;
+import {
+  GenerateMarketingCopyInputSchema,
+  GenerateMarketingCopyOutputSchema,
+  type GenerateMarketingCopyInput,
+  type GenerateMarketingCopyOutput,
+} from '@/ai/schemas';
 
 export async function generateMarketingCopy(
   input: GenerateMarketingCopyInput
