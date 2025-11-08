@@ -26,7 +26,7 @@ export default function ScanPage() {
       const getCameraPermission = async () => {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
-            video: true,
+            video: { facingMode: 'environment' },
           });
           setHasCameraPermission(true);
 
