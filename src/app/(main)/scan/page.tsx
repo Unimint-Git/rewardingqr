@@ -95,6 +95,7 @@ export default function ScanPage() {
             size="lg"
             className="mt-6 w-full rounded-full"
             onClick={handleScanClick}
+            haptic="light"
           >
             <ScanLine className="mr-2 h-5 w-5" />
             {isScanning ? 'Stop Scanning' : 'Start Scanning'}
