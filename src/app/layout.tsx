@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
+import { TelegramProvider } from '@/hooks/use-telegram';
+import Script from 'next/script';
 
 export const metadata: Metadata = {
   title: 'QReward',
@@ -25,9 +27,13 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
+        <Script
+          src="https://telegram.org/js/telegram-web-app.js"
+          strategy="beforeInteractive"
+        />
       </head>
       <body className="font-body antialiased">
-        {children}
+        <TelegramProvider>{children}</TelegramProvider>
         <Toaster />
       </body>
     </html>

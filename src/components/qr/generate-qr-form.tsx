@@ -231,6 +231,7 @@ export function GenerateQrForm() {
                   onClick={handleGenerateCopy}
                   disabled={isGenerating}
                   className="rounded-full"
+                  haptic="soft"
                 >
                   {isGenerating ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -346,6 +347,7 @@ export function GenerateQrForm() {
           size="lg"
           className="w-full rounded-full"
           disabled={isSubmitting}
+          haptic="heavy"
         >
           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {aiStyleEnabled ? 'Generate AI QR Code' : 'Create QR Code'}
@@ -365,6 +367,7 @@ export function GenerateQrForm() {
                 className="w-full rounded-full"
                 onClick={handlePremiumSubmit}
                 disabled={isSubmitting}
+                haptic="heavy"
               >
                 {isSubmitting ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -383,14 +386,14 @@ export function GenerateQrForm() {
                 </span>
               </div>
             </div>
-             <Button variant="secondary" className="w-full rounded-full">
+             <Button variant="secondary" className="w-full rounded-full" haptic="light">
                 <UserPlus className="mr-2 h-4 w-4" />
                 Refer a Friend
               </Button>
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel asChild>
-              <Button variant="ghost" className="w-full rounded-full">Cancel</Button>
+              <Button variant="ghost" className="w-full rounded-full" haptic="soft">Cancel</Button>
             </AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
