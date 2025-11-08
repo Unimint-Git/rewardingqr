@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, UseFormReturn } from 'react-hook-form';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,10 +16,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { generateMarketingCopy } from '@/ai/flows/generate-marketing-copy';
-import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
-import { Wand2, Loader2, Star, UserPlus } from 'lucide-react';
+import { useEffect } from 'react';
+import { Wand2, Loader2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -76,101 +74,35 @@ const formSchema = z
     }
   );
 
-export function GenerateQrForm() {
-  const { toast } = useToast();
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showPremiumDialog, setShowPremiumDialog] = useState(false);
+type GenerateQrFormValues = z.infer<typeof formSchema>;
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      url: '',
-      description: '',
-      passwordEnabled: false,
-      password: '',
-      marketingCopy: '',
-      aiStyleEnabled: false,
-      aiStylePrompt: '',
-    },
-  });
+interface GenerateQrFormProps {
+  form: UseFormReturn<GenerateQrFormValues>;
+  onSubmit: (values: GenerateQrFormValues) => void;
+  onGenerateCopy: () => void;
+  isGeneratingCopy: boolean;
+  isSubmitting: boolean;
+  onUrlChange: (url: string) => void;
+}
 
+export function GenerateQrForm({
+  form,
+  onSubmit,
+  onGenerateCopy,
+  isGeneratingCopy,
+  isSubmitting,
+  onUrlChange,
+}: GenerateQrFormProps) {
   const aiStyleEnabled = form.watch('aiStyleEnabled');
+  const url = form.watch('url');
 
-  async function handleGenerateCopy() {
-    const contentDescription = form.getValues('description');
-    if (!contentDescription || contentDescription.length < 10) {
-      form.setError('description', {
-        type: 'manual',
-        message:
-          'Please provide a more detailed description to generate marketing copy.',
-      });
-      return;
-    }
+  useEffect(() => {
+    const debounce = setTimeout(() => {
+      onUrlChange(url);
+    }, 300);
 
-    setIsGenerating(true);
-    try {
-      const result = await generateMarketingCopy({ contentDescription });
-      form.setValue('marketingCopy', result.marketingCopy);
-      toast({
-        title: 'AI Copy Generated!',
-        description: 'The marketing copy has been added to the form.',
-      });
-    } catch (error) {
-      toast({
-        variant: 'destructive',
-        title: 'Uh oh! Something went wrong.',
-        description: 'There was a problem with the AI generation.',
-      });
-    } finally {
-      setIsGenerating(false);
-    }
-  }
-
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (values.aiStyleEnabled) {
-      setShowPremiumDialog(true);
-      return;
-    }
-    
-    setIsSubmitting(true);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    console.log(values);
-    toast({
-      title: 'QR Code Created!',
-      description: 'Your new QR code has been generated successfully.',
-    });
-    form.reset();
-    setIsSubmitting(false);
-  }
-
-  async function handlePremiumSubmit() {
-    setShowPremiumDialog(false);
-    setIsSubmitting(true);
-    const values = form.getValues();
-    
-    // Here you would integrate with Telegram Stars or your payment provider.
-    // For now, we'll just simulate the AI call after a delay.
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    console.log('Simulating premium AI QR Code generation with:', values);
-
-    // In a real implementation you would:
-    // 1. Generate the basic QR code.
-    // 2. Call the `styleQrCode` flow with the QR code image and style prompt.
-    // 3. Display the result.
-    
-    toast({
-      title: 'AI QR Code Created!',
-      description: 'Your new styled QR code is ready.',
-    });
-    
-    form.reset();
-    setIsSubmitting(false);
-  }
-
+    return () => clearTimeout(debounce);
+  }, [url, onUrlChange]);
 
   return (
     <Form {...form}>
@@ -189,7 +121,8 @@ export function GenerateQrForm() {
                 />
               </FormControl>
               <FormDescription>
-                This is the URL your QR code will point to.
+                This is the URL your QR code will point to. The preview will
+                update automatically.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -228,12 +161,12 @@ export function GenerateQrForm() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={handleGenerateCopy}
-                  disabled={isGenerating}
+                  onClick={onGenerateCopy}
+                  disabled={isGeneratingCopy}
                   className="rounded-full"
                   haptic="soft"
                 >
-                  {isGenerating ? (
+                  {isGeneratingCopy ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : (
                     <Wand2 className="mr-2 h-4 w-4" />
@@ -353,51 +286,6 @@ export function GenerateQrForm() {
           {aiStyleEnabled ? 'Generate AI QR Code' : 'Create QR Code'}
         </Button>
       </form>
-       <AlertDialog open={showPremiumDialog} onOpenChange={setShowPremiumDialog}>
-        <AlertDialogContent className="rounded-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Premium Feature</AlertDialogTitle>
-            <AlertDialogDescription>
-              AI-styled QR codes are a premium feature.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="space-y-4">
-             <Button
-                variant="default"
-                className="w-full rounded-full"
-                onClick={handlePremiumSubmit}
-                disabled={isSubmitting}
-                haptic="heavy"
-              >
-                {isSubmitting ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Star className="mr-2 h-4 w-4" />
-                )}
-                Pay 1 Telegram Star
-              </Button>
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">
-                  Or get it for free
-                </span>
-              </div>
-            </div>
-             <Button variant="secondary" className="w-full rounded-full" haptic="light">
-                <UserPlus className="mr-2 h-4 w-4" />
-                Refer a Friend
-              </Button>
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel asChild>
-              <Button variant="ghost" className="w-full rounded-full" haptic="soft">Cancel</Button>
-            </AlertDialogCancel>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </Form>
   );
 }
