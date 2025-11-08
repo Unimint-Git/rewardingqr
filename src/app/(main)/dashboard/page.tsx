@@ -1,3 +1,4 @@
+'use client';
 import {
   Card,
   CardContent,
@@ -24,7 +25,17 @@ import {
 } from '@/components/ui/table';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import DashboardChart from '@/components/dashboard/dashboard-chart';
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const DashboardChart = dynamic(
+  () => import('@/components/dashboard/dashboard-chart'),
+  {
+    loading: () => <Skeleton className="h-[200px] w-full" />,
+    ssr: false,
+  }
+);
+
 
 const transactions = [
   {

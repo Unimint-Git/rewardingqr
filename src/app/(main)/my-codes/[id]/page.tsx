@@ -1,3 +1,4 @@
+'use client';
 import {
   Card,
   CardContent,
@@ -7,7 +8,6 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Download } from 'lucide-react';
-import DashboardChart from '@/components/dashboard/dashboard-chart';
 import Link from 'next/link';
 import { userQRCodes, pointHistory } from '@/lib/data';
 import { notFound } from 'next/navigation';
@@ -19,6 +19,18 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
+
+
+const DashboardChart = dynamic(
+  () => import('@/components/dashboard/dashboard-chart'),
+  {
+    loading: () => <Skeleton className="h-[200px] w-full" />,
+    ssr: false,
+  }
+);
+
 
 export default function CodeAnalyticsPage({
   params,
