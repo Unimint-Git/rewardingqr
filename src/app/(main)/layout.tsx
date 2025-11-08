@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import {
   SidebarProvider,
@@ -5,8 +7,10 @@ import {
   SidebarInset,
 } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/layout/app-sidebar';
+import { BottomNav } from '@/components/layout/bottom-nav';
+import { useIsMobile } from '@/hooks/use-mobile';
 
-export default function MainLayout({ children }: { children: React.ReactNode }) {
+function DesktopLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <Sidebar>
@@ -14,5 +18,32 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       </Sidebar>
       <SidebarInset>{children}</SidebarInset>
     </SidebarProvider>
+  );
+}
+
+function MobileLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <div className="pb-16">{children}</div>
+      <BottomNav />
+    </>
+  );
+}
+
+export default function MainLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const isMobile = useIsMobile();
+
+  if (isMobile === undefined) {
+    return null; // or a loading skeleton
+  }
+
+  return isMobile ? (
+    <MobileLayout>{children}</MobileLayout>
+  ) : (
+    <DesktopLayout>{children}</DesktopLayout>
   );
 }

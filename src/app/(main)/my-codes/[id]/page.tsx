@@ -44,7 +44,7 @@ export default function CodeAnalyticsPage({
         <Button
           variant="outline"
           size="icon"
-          className="h-8 w-8 rounded-full asChild"
+          className="h-8 w-8 rounded-full asChild md:flex hidden"
         >
           <Link href="/my-codes">
             <ArrowLeft className="h-4 w-4" />

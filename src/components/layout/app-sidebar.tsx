@@ -2,14 +2,12 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import {
   QrCode,
   LayoutDashboard,
   PlusCircle,
   ScanLine,
   History,
-  User,
   LogOut,
 } from 'lucide-react';
 import {
@@ -22,14 +20,8 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-
-const menuItems = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/scan', label: 'Scan Code', icon: ScanLine },
-  { href: '/generate', label: 'Generate Code', icon: PlusCircle },
-  { href: '/my-codes', label: 'My Codes', icon: QrCode },
-  { href: '/history', label: 'Points History', icon: History },
-];
+import { menuItems } from '@/lib/menu-items';
+import { usePathname } from 'next/navigation';
 
 export function AppSidebar() {
   const pathname = usePathname();
