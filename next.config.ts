@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
   },
   env: {
     NEXT_PUBLIC_ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
+    OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
   }
 };
 

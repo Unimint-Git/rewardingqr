@@ -19,7 +19,17 @@ import { Switch } from '@/components/ui/switch';
 import { generateMarketingCopy } from '@/ai/flows/generate-marketing-copy';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
-import { Wand2, Loader2 } from 'lucide-react';
+import { Wand2, Loader2, Star, UserPlus } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const formSchema = z
   .object({
@@ -35,6 +45,8 @@ const formSchema = z
     passwordEnabled: z.boolean().default(false),
     password: z.string().optional(),
     marketingCopy: z.string().optional(),
+    aiStyleEnabled: z.boolean().default(false),
+    aiStylePrompt: z.string().optional(),
   })
   .refine(
     (data) => {
@@ -47,12 +59,28 @@ const formSchema = z
       message: 'Password must be at least 4 characters long.',
       path: ['password'],
     }
+  )
+  .refine(
+    (data) => {
+      if (
+        data.aiStyleEnabled &&
+        (!data.aiStylePrompt || data.aiStylePrompt.length < 5)
+      ) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message: 'Style prompt must be at least 5 characters.',
+      path: ['aiStylePrompt'],
+    }
   );
 
 export function GenerateQrForm() {
   const { toast } = useToast();
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPremiumDialog, setShowPremiumDialog] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -62,8 +90,12 @@ export function GenerateQrForm() {
       passwordEnabled: false,
       password: '',
       marketingCopy: '',
+      aiStyleEnabled: false,
+      aiStylePrompt: '',
     },
   });
+
+  const aiStyleEnabled = form.watch('aiStyleEnabled');
 
   async function handleGenerateCopy() {
     const contentDescription = form.getValues('description');
@@ -96,6 +128,11 @@ export function GenerateQrForm() {
   }
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (values.aiStyleEnabled) {
+      setShowPremiumDialog(true);
+      return;
+    }
+    
     setIsSubmitting(true);
     // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -108,6 +145,32 @@ export function GenerateQrForm() {
     form.reset();
     setIsSubmitting(false);
   }
+
+  async function handlePremiumSubmit() {
+    setShowPremiumDialog(false);
+    setIsSubmitting(true);
+    const values = form.getValues();
+    
+    // Here you would integrate with Telegram Stars or your payment provider.
+    // For now, we'll just simulate the AI call after a delay.
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+
+    console.log('Simulating premium AI QR Code generation with:', values);
+
+    // In a real implementation you would:
+    // 1. Generate the basic QR code.
+    // 2. Call the `styleQrCode` flow with the QR code image and style prompt.
+    // 3. Display the result.
+    
+    toast({
+      title: 'AI QR Code Created!',
+      description: 'Your new styled QR code is ready.',
+    });
+    
+    form.reset();
+    setIsSubmitting(false);
+  }
+
 
   return (
     <Form {...form}>
@@ -192,6 +255,51 @@ export function GenerateQrForm() {
             </FormItem>
           )}
         />
+        
+        <FormField
+          control={form.control}
+          name="aiStyleEnabled"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-center justify-between rounded-2xl border p-4">
+              <div className="space-y-0.5">
+                <FormLabel className="text-base">AI QR Code Stylist</FormLabel>
+                <FormDescription>
+                  Generate an artistic QR code using AI. This is a premium feature.
+                </FormDescription>
+              </div>
+              <FormControl>
+                <Switch
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
+            </FormItem>
+          )}
+        />
+
+        {aiStyleEnabled && (
+          <FormField
+            control={form.control}
+            name="aiStylePrompt"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>AI Style Prompt</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="e.g., 'Made of jungle vines', 'futuristic neon city'"
+                    {...field}
+                    className="rounded-full"
+                  />
+                </FormControl>
+                <FormDescription>
+                  Describe the visual style you want for your QR code.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
+
 
         <FormField
           control={form.control}
@@ -240,9 +348,53 @@ export function GenerateQrForm() {
           disabled={isSubmitting}
         >
           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Create QR Code
+          {aiStyleEnabled ? 'Generate AI QR Code' : 'Create QR Code'}
         </Button>
       </form>
+       <AlertDialog open={showPremiumDialog} onOpenChange={setShowPremiumDialog}>
+        <AlertDialogContent className="rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Premium Feature</AlertDialogTitle>
+            <AlertDialogDescription>
+              AI-styled QR codes are a premium feature.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-4">
+             <Button
+                variant="default"
+                className="w-full rounded-full"
+                onClick={handlePremiumSubmit}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Star className="mr-2 h-4 w-4" />
+                )}
+                Pay 1 Telegram Star
+              </Button>
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  Or get it for free
+                </span>
+              </div>
+            </div>
+             <Button variant="secondary" className="w-full rounded-full">
+                <UserPlus className="mr-2 h-4 w-4" />
+                Refer a Friend
+              </Button>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel asChild>
+              <Button variant="ghost" className="w-full rounded-full">Cancel</Button>
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Form>
   );
 }
