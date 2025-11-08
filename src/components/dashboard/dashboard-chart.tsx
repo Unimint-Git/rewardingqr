@@ -1,9 +1,15 @@
 'use client';
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Tooltip,
+} from 'recharts';
 import {
   ChartContainer,
-  ChartTooltip,
   ChartTooltipContent,
   ChartConfig,
 } from '@/components/ui/chart';
@@ -20,31 +26,78 @@ const chartData = [
 const chartConfig = {
   earned: {
     label: 'Earned',
-    color: 'hsl(var(--primary))',
+    color: 'hsl(var(--chart-4))',
   },
   redeemed: {
     label: 'Redeemed',
-    color: 'hsl(var(--destructive))',
+    color: 'hsl(var(--chart-2))',
   },
 } satisfies ChartConfig;
 
 export default function DashboardChart() {
   return (
     <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-      <BarChart data={chartData} accessibilityLayer>
+      <AreaChart
+        data={chartData}
+        margin={{
+          left: 12,
+          right: 12,
+        }}
+        accessibilityLayer
+      >
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="month"
           tickLine={false}
-          tickMargin={10}
           axisLine={false}
+          tickMargin={8}
           tickFormatter={(value) => value.slice(0, 3)}
         />
-        <YAxis />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <Bar dataKey="earned" fill="var(--color-earned)" radius={4} />
-        <Bar dataKey="redeemed" fill="var(--color-redeemed)" radius={4} />
-      </BarChart>
+        <YAxis tickLine={false} axisLine={false} tickMargin={8} />
+        <Tooltip content={<ChartTooltipContent />} />
+        <defs>
+          <linearGradient id="fillEarned" x1="0" y1="0" x2="0" y2="1">
+            <stop
+              offset="5%"
+              stopColor="var(--color-earned)"
+              stopOpacity={0.8}
+            />
+            <stop
+              offset="95%"
+              stopColor="var(--color-earned)"
+              stopOpacity={0.1}
+            />
+          </linearGradient>
+          <linearGradient id="fillRedeemed" x1="0" y1="0" x2="0" y2="1">
+            <stop
+              offset="5%"
+              stopColor="var(--color-redeemed)"
+              stopOpacity={0.8}
+            />
+            <stop
+              offset="95%"
+              stopColor="var(--color-redeemed)"
+              stopOpacity={0.1}
+            />
+          </linearGradient>
+        </defs>
+        <Area
+          dataKey="earned"
+          type="natural"
+          fill="url(#fillEarned)"
+          fillOpacity={0.4}
+          stroke="var(--color-earned)"
+          stackId="a"
+        />
+        <Area
+          dataKey="redeemed"
+          type="natural"
+          fill="url(#fillRedeemed)"
+          fillOpacity={0.4}
+          stroke="var(--color-redeemed)"
+          stackId="a"
+        />
+      </AreaChart>
     </ChartContainer>
   );
 }
