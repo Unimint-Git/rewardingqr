@@ -30,7 +30,7 @@ export default function HistoryPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
+                <TableHead className='w-[100px]'>Date</TableHead>
                 <TableHead>Description</TableHead>
                 <TableHead className="text-right">Points</TableHead>
               </TableRow>
@@ -38,14 +38,11 @@ export default function HistoryPage() {
             <TableBody>
               {pointHistory.map((transaction) => (
                 <TableRow key={transaction.id}>
-                  <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
+                  <TableCell className="text-sm text-muted-foreground">
                     {transaction.date}
                   </TableCell>
-                  <TableCell>
-                    <div className="font-medium">{transaction.description}</div>
-                    <div className="text-sm text-muted-foreground md:hidden">
-                      {transaction.date}
-                    </div>
+                  <TableCell className="font-medium">
+                    {transaction.description}
                   </TableCell>
                   <TableCell className="text-right">
                     <Badge

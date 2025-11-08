@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useEffect } from 'react';
-import { Wand2, Loader2 } from 'lucide-react';
+import { Wand2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,6 +28,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { AntiqueLoader } from '../ui/antique-loader';
 
 const formSchema = z
   .object({
@@ -167,7 +168,7 @@ export function GenerateQrForm({
                   haptic="soft"
                 >
                   {isGeneratingCopy ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <AntiqueLoader className="mr-2 h-4 w-4" />
                   ) : (
                     <Wand2 className="mr-2 h-4 w-4" />
                   )}
@@ -282,7 +283,7 @@ export function GenerateQrForm({
           disabled={isSubmitting}
           haptic="heavy"
         >
-          {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {isSubmitting && <AntiqueLoader className="mr-2 h-4 w-4" />}
           {aiStyleEnabled ? 'Generate AI QR Code' : 'Create QR Code'}
         </Button>
       </form>

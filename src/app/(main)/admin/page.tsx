@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Loader2 } from 'lucide-react';
+import { AntiqueLoader } from '@/components/ui/antique-loader';
 import {
   Table,
   TableBody,
@@ -184,7 +184,7 @@ export default function AdminPage() {
               className="w-full rounded-full"
               disabled={loading}
             >
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {loading && <AntiqueLoader className="mr-2 h-4 w-4" />}
               Login
             </Button>
           </form>

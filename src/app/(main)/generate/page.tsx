@@ -26,9 +26,10 @@ import {
   AlertDialogCancel,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Loader2, Star, UserPlus } from 'lucide-react';
+import { Star, UserPlus } from 'lucide-react';
 import { styleQrCode } from '@/ai/flows/style-qr-code';
 import { generateMarketingCopy } from '@/ai/flows/generate-marketing-copy';
+import { AntiqueLoader } from '@/components/ui/antique-loader';
 
 const formSchema = z
   .object({
@@ -275,7 +276,7 @@ export default function GeneratePage() {
               )}
                {(isSubmitting && aiStyleEnabled) && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-background/80 backdrop-blur-sm">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  <AntiqueLoader className="h-8 w-8 text-primary" />
                   <p className="mt-2 text-sm text-muted-foreground">Styling with AI...</p>
                 </div>
               )}
@@ -295,7 +296,7 @@ export default function GeneratePage() {
         </div>
       </div>
       <AlertDialog open={showPremiumDialog} onOpenChange={setShowPremiumDialog}>
-        <AlertDialogContent className="rounded-2xl bg-card">
+        <AlertDialogContent className="rounded-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Premium Feature</AlertDialogTitle>
             <AlertDialogDescription>
@@ -311,7 +312,7 @@ export default function GeneratePage() {
               haptic="heavy"
             >
               {isSubmitting ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <AntiqueLoader className="mr-2 h-4 w-4" />
               ) : (
                 <Star className="mr-2 h-4 w-4" />
               )}
