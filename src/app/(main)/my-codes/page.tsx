@@ -22,7 +22,7 @@ export default function MyCodesPage() {
         <Button size="sm" className="ml-auto gap-1 rounded-full asChild">
           <Link href="/generate">
             <PlusCircle className="h-4 w-4" />
-            Create New
+            <span className="hidden sm:inline">Create New</span>
           </Link>
         </Button>
       </div>
