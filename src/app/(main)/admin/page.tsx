@@ -129,11 +129,15 @@ export default function AdminPage() {
     setError('');
 
     // In a real app, this would be a server action call
-    // For now, we simulate a check. Replace 'adminpassword' with your actual password
+    // For now, we simulate a check.
     // This is NOT secure for a production app.
     await new Promise((resolve) => setTimeout(resolve, 500));
+    
+    // This is not a secure way to handle secrets in a real app.
+    // It's done this way for demonstration purposes.
+    const adminPassword = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || 'adminpassword';
 
-    if (password === 'adminpassword') {
+    if (password === adminPassword) {
       setIsLoggedIn(true);
     } else {
       setError('Invalid password.');
